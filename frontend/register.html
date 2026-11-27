@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartExpense — Create Account</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --purple: #7c3aed;
+            --dark: #0f172a;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+
+            background:
+                radial-gradient(
+                    circle at 10% 20%,
+                    rgba(37, 99, 235, .12),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 80%,
+                    rgba(124, 58, 237, .12),
+                    transparent 30%
+                ),
+                #f8fafc;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 25px;
+        }
+
+
+        /* =========================
+           ANIMATED BACKGROUND
+        ========================= */
+
+        .background {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .circle.one {
+            width: 260px;
+            height: 260px;
+
+            background: rgba(37, 99, 235, .12);
+
+            top: -80px;
+            left: -70px;
+        }
+
+        .circle.two {
+            width: 220px;
+            height: 220px;
+
+            background: rgba(124, 58, 237, .12);
+
+            right: -60px;
+            bottom: -50px;
+
+            animation-delay: 2s;
+        }
+
+        .circle.three {
+            width: 120px;
+            height: 120px;
+
+            background: rgba(14, 165, 233, .10);
+
+            right: 15%;
+            top: 12%;
+
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(20px, -25px);
+            }
+        }
+
+
+        /* =========================
+           MAIN CARD
+        ========================= */
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            min-height: 650px;
+
+            background: rgba(255, 255, 255, .92);
+
+            backdrop-filter: blur(20px);
+
+            border: 1px solid rgba(255,255,255,.8);
+
+            border-radius: 28px;
+
+            overflow: hidden;
+
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+
+            box-shadow:
+                0 30px 80px rgba(15,23,42,.15),
+                0 5px 20px rgba(15,23,42,.06);
+
+            animation:
+                cardIn .8s cubic-bezier(.22,1,.36,1);
+        }
+
+        @keyframes cardIn {
+
+            from {
+                opacity: 0;
+                transform:
+                    translateY(35px)
+                    scale(.96);
+            }
+
+            to {
+                opacity: 1;
+                transform:
+                    translateY(0)
+                    scale(1);
+            }
+        }
+
+
+        /* =========================
+           LEFT SECTION
+        ========================= */
+
+        .left {
+
+            position: relative;
+
+            background:
+                radial-gradient(
+                    circle at 80% 20%,
+                    rgba(96,165,250,.22),
+                    transparent 30%
+                ),
+                linear-gradient(
+                    145deg,
+                    #0f172a,
+                    #172554 55%,
+                    #1e1b4b
+                );
+
+            color: white;
+
+            padding: 55px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            overflow: hidden;
+        }
+
+        .left::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 300px;
+            height: 300px;
+
+            border:
+                1px solid
+                rgba(255,255,255,.08);
+
+            border-radius: 50%;
+
+            right: -100px;
+            top: -100px;
+
+            animation:
+                rotate 15s linear infinite;
+        }
+
+        .left::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 400px;
+            height: 400px;
+
+            border:
+                1px solid
+                rgba(255,255,255,.05);
+
+            border-radius: 50%;
+
+            left: -220px;
+            bottom: -220px;
+        }
+
+        @keyframes rotate {
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+
+        /* =========================
+           BRAND
+        ========================= */
+
+        .brand {
+
+            position: relative;
+            z-index: 2;
+
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+
+            width: 42px;
+            height: 42px;
+
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #3b82f6,
+                    #7c3aed
+                );
+
+            box-shadow:
+                0 8px 25px
+                rgba(59,130,246,.35);
+
+            animation:
+                iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 8px;
+
+            padding: 8px 13px;
+
+            border-radius: 30px;
+
+            background:
+                rgba(255,255,255,.08);
+
+            border:
+                1px solid
+                rgba(255,255,255,.1);
+
+            color: #bfdbfe;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            margin-bottom: 22px;
+        }
+
+        .dot {
+
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 12px
+                #22c55e;
+        }
+
+        .hero h1 {
+
+            font-size:
+                clamp(38px, 4vw, 54px);
+
+            line-height: 1.05;
+
+            letter-spacing: -2px;
+
+            margin-bottom: 22px;
+        }
+
+        .gradient-text {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #60a5fa,
+                    #a78bfa
+                );
+
+            -webkit-background-clip: text;
+
+            color: transparent;
+        }
+
+        .hero p {
+
+            max-width: 430px;
+
+            color: #cbd5e1;
+
+            font-size: 15px;
+
+            line-height: 1.8;
+        }
+
+
+        /* =========================
+           FEATURES
+        ========================= */
+
+        .features {
+
+            position: relative;
+            z-index: 2;
+
+            display: flex;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+        }
+
+        .feature {
+
+            padding: 10px 13px;
+
+            border-radius: 10px;
+
+            background:
+                rgba(255,255,255,.07);
+
+            border:
+                1px solid
+                rgba(255,255,255,.08);
+
+            color: #dbeafe;
+
+            font-size: 12px;
+
+            transition: .25s;
+        }
+
+        .feature:hover {
+
+            transform:
+                translateY(-3px);
+
+            background:
+                rgba(255,255,255,.12);
+        }
+
+
+        /* =========================
+           RIGHT SECTION
+        ========================= */
+
+        .right {
+
+            padding: 45px 65px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            animation:
+                rightIn .9s .15s both;
+        }
+
+        @keyframes rightIn {
+
+            from {
+
+                opacity: 0;
+
+                transform:
+                    translateX(25px);
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform:
+                    translateX(0);
+            }
+        }
+
+
+        /* =========================
+           WELCOME
+        ========================= */
+
+        .welcome {
+
+            margin-bottom: 27px;
+        }
+
+        .welcome h2 {
+
+            font-size: 33px;
+
+            color: var(--dark);
+
+            margin-bottom: 9px;
+
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+
+            color: var(--muted);
+
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-group {
+
+            margin-bottom: 17px;
+        }
+
+        label {
+
+            display: block;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            color: #334155;
+
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+
+            position: relative;
+        }
+
+        .input-icon {
+
+            position: absolute;
+
+            left: 15px;
+
+            top: 50%;
+
+            transform:
+                translateY(-50%);
+
+            color: #94a3b8;
+
+            font-size: 17px;
+
+            pointer-events: none;
+
+            transition: .2s;
+        }
+
+        input {
+
+            width: 100%;
+
+            height: 50px;
+
+            padding:
+                0 45px;
+
+            border:
+                1.5px solid
+                var(--border);
+
+            border-radius: 13px;
+
+            background: #f8fafc;
+
+            color: var(--text);
+
+            font-size: 14px;
+
+            outline: none;
+
+            transition: .25s ease;
+        }
+
+        input:hover {
+
+            border-color:
+                #cbd5e1;
+        }
+
+        input:focus {
+
+            background: white;
+
+            border-color:
+                var(--primary);
+
+            box-shadow:
+                0 0 0 4px
+                rgba(37,99,235,.10);
+
+            transform:
+                translateY(-1px);
+        }
+
+        input:focus
+        ~ .input-icon {
+
+            color:
+                var(--primary);
+        }
+
+
+        /* =========================
+           PASSWORD TOGGLE
+        ========================= */
+
+        .password-toggle {
+
+            position: absolute;
+
+            right: 12px;
+            top: 50%;
+
+            transform:
+                translateY(-50%);
+
+            width: 32px;
+            height: 32px;
+
+            border: none;
+
+            background: transparent;
+
+            color: #64748b;
+
+            cursor: pointer;
+
+            padding: 0;
+
+            margin: 0;
+
+            font-size: 16px;
+        }
+
+        .password-toggle:hover {
+
+            background: transparent;
+
+            color:
+                var(--primary);
+        }
+
+
+        /* =========================
+           PASSWORD STRENGTH
+        ========================= */
+
+        .strength {
+
+            display: none;
+
+            margin-top: 8px;
+        }
+
+        .strength-bars {
+
+            display: flex;
+
+            gap: 4px;
+        }
+
+        .strength-bar {
+
+            height: 4px;
+
+            flex: 1;
+
+            border-radius: 5px;
+
+            background: #e2e8f0;
+
+            transition: .25s;
+        }
+
+        .strength-text {
+
+            font-size: 11px;
+
+            color: #64748b;
+
+            margin-top: 5px;
+        }
+
+
+        /* =========================
+           REGISTER BUTTON
+        ========================= */
+
+        .register-btn {
+
+            position: relative;
+
+            width: 100%;
+
+            height: 53px;
+
+            border: none;
+
+            border-radius: 13px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #4f46e5
+                );
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            margin-top: 4px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 10px 25px
+                rgba(37,99,235,.25);
+
+            transition: .25s ease;
+        }
+
+        .register-btn::before {
+
+            content: "";
+
+            position: absolute;
+
+            width: 80px;
+
+            height: 100%;
+
+            top: 0;
+
+            left: -100px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(255,255,255,.35),
+                    transparent
+                );
+
+            transform:
+                skewX(-20deg);
+
+            transition: .6s;
+        }
+
+        .register-btn:hover::before {
+
+            left: 110%;
+        }
+
+        .register-btn:hover {
+
+            transform:
+                translateY(-2px);
+
+            box-shadow:
+                0 14px 30px
+                rgba(37,99,235,.32);
+        }
+
+        .register-btn:active {
+
+            transform:
+                scale(.98);
+        }
+
+        .btn-content {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 9px;
+        }
+
+
+        /* =========================
+           LOADER
+        ========================= */
+
+        .loader {
+
+            width: 18px;
+            height: 18px;
+
+            border:
+                2px solid
+                rgba(255,255,255,.35);
+
+            border-top-color:
+                white;
+
+            border-radius: 50%;
+
+            animation:
+                spin .7s linear infinite;
+
+            display: none;
+        }
+
+        @keyframes spin {
+
+            to {
+                transform:
+                    rotate(360deg);
+            }
+        }
+
+        .register-btn.loading
+        .loader {
+
+            display: block;
+        }
+
+        .register-btn.loading
+        .btn-text {
+
+            display: none;
+        }
+
+
+        /* =========================
+           SUCCESS CHECK
+        ========================= */
+
+        .success-check {
+
+            display: none;
+
+            width: 20px;
+            height: 20px;
+
+            border:
+                2px solid
+                white;
+
+            border-radius: 50%;
+
+            position: relative;
+        }
+
+        .success-check::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 5px;
+            height: 9px;
+
+            border-right:
+                2px solid white;
+
+            border-bottom:
+                2px solid white;
+
+            transform:
+                rotate(45deg);
+
+            left: 6px;
+            top: 3px;
+        }
+
+
+        /* =========================
+           MESSAGE
+        ========================= */
+
+        .message {
+
+            min-height: 20px;
+
+            text-align: center;
+
+            margin-top: 12px;
+
+            font-size: 13px;
+
+            font-weight: 600;
+        }
+
+
+        /* =========================
+           DIVIDER
+        ========================= */
+
+        .divider {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            margin:
+                20px 0 18px;
+
+            color: #94a3b8;
+
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+
+            content: "";
+
+            height: 1px;
+
+            background: #e2e8f0;
+
+            flex: 1;
+        }
+
+
+        /* =========================
+           LOGIN LINK
+        ========================= */
+
+        .login {
+
+            text-align: center;
+
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+        .login a {
+
+            position: relative;
+
+            color: #2563eb;
+
+            font-weight: 800;
+
+            text-decoration: none;
+
+            margin-left: 4px;
+        }
+
+        .login a::after {
+
+            content: "";
+
+            position: absolute;
+
+            left: 0;
+            bottom: -3px;
+
+            width: 0;
+            height: 2px;
+
+            background:
+                #2563eb;
+
+            transition:
+                width .25s;
+        }
+
+        .login a:hover::after {
+
+            width: 100%;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 850px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .container {
+
+                max-width: 500px;
+
+                grid-template-columns: 1fr;
+
+                min-height: auto;
+            }
+
+            .left {
+
+                min-height: 310px;
+
+                padding: 35px;
+            }
+
+            .hero h1 {
+
+                font-size: 38px;
+            }
+
+            .features {
+
+                margin-top: 25px;
+            }
+
+            .right {
+
+                padding:
+                    40px 35px;
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+            .left {
+
+                min-height: 285px;
+
+                padding: 28px;
+            }
+
+            .brand {
+
+                font-size: 20px;
+            }
+
+            .brand-icon {
+
+                width: 36px;
+                height: 36px;
+            }
+
+            .hero h1 {
+
+                font-size: 32px;
+
+                letter-spacing: -1px;
+            }
+
+            .hero p {
+
+                font-size: 13px;
+            }
+
+            .right {
+
+                padding:
+                    35px 25px;
+            }
+
+            .welcome h2 {
+
+                font-size: 28px;
+            }
+        }
+
+    
+/* ===== LAMP THEME ===== */
+body{
+    background:
+      radial-gradient(circle at 78% 28%, rgba(255,193,7,.16), transparent 25%),
+      radial-gradient(circle at 15% 80%, rgba(37,99,235,.12), transparent 30%),
+      #07111f;
+}
+.background{z-index:0}
+.container{
+    position:relative;
+    z-index:2;
+    background:rgba(10,20,35,.90);
+    border:1px solid rgba(255,193,7,.12);
+    box-shadow:0 30px 90px rgba(0,0,0,.45),0 0 70px rgba(255,193,7,.06);
+}
+.left{
+    background:
+      radial-gradient(circle at 75% 25%, rgba(255,193,7,.12), transparent 28%),
+      linear-gradient(145deg,#07111f,#101d32 55%,#17132a);
+}
+.right{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(145deg,#0b1728,#111827);
+}
+.right::before{
+    content:"";
+    position:absolute;
+    width:520px;height:520px;
+    right:-170px;top:-110px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(255,196,75,.13),rgba(255,196,75,.035) 35%,transparent 68%);
+    animation:roomGlow 3s ease-in-out infinite;
+}
+@keyframes roomGlow{50%{transform:scale(1.08);opacity:.8}}
+.welcome,.form-group,.register-btn,.message,.divider,.login{position:relative;z-index:3}
+.welcome h2{color:#fff}
+.subtitle,label,.login,.divider{color:#a9b6c8}
+input{
+    background:rgba(255,255,255,.055);
+    border-color:rgba(255,255,255,.12);
+    color:#fff;
+}
+input::placeholder{color:#718096}
+input:hover{border-color:rgba(255,193,7,.3)}
+input:focus{
+    background:rgba(255,255,255,.08);
+    border-color:#f5b942;
+    box-shadow:0 0 0 4px rgba(245,185,66,.10),0 0 22px rgba(245,185,66,.08);
+}
+.input-icon{color:#8b9bb0}
+input:focus ~ .input-icon{color:#ffd166}
+.password-toggle{color:#9aa9bc}
+.password-toggle:hover{color:#ffd166}
+.divider::before,.divider::after{background:rgba(255,255,255,.10)}
+.login a{color:#ffd166}
+.login a::after{background:#ffd166}
+.register-btn{
+    background:linear-gradient(135deg,#d99a16,#ffcf5a 52%,#e5a91d);
+    color:#17110a;
+    box-shadow:0 10px 30px rgba(245,185,66,.20),0 0 25px rgba(245,185,66,.10);
+}
+.register-btn:hover{
+    box-shadow:0 14px 35px rgba(245,185,66,.30),0 0 35px rgba(245,185,66,.12);
+}
+.strength-bar{background:#263244}
+.success-check{border-color:#fff}
+
+    
+.lamp-scene{
+    position:absolute;
+    right:18px;
+    top:10px;
+    width:170px;
+    height:225px;
+    z-index:1;
+    pointer-events:none;
+}
+.lamp-glow{
+    position:absolute;
+    width:250px;height:250px;
+    right:-40px;top:-5px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(255,210,105,.24),rgba(255,193,7,.08) 38%,transparent 70%);
+    filter:blur(2px);
+    animation:lampPulse 2.6s ease-in-out infinite;
+}
+.lamp-shade{
+    position:absolute;
+    right:27px;top:35px;
+    width:105px;height:62px;
+    background:linear-gradient(180deg,#ffe39a,#f6b93b);
+    clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);
+    border-radius:8px 8px 18px 18px;
+    box-shadow:0 8px 35px rgba(255,195,65,.5);
+}
+.lamp-bulb{
+    position:absolute;
+    right:72px;top:49px;
+    width:15px;height:15px;
+    border-radius:50%;
+    background:#fff8cf;
+    box-shadow:0 0 8px #fff3a6,0 0 30px #ffd166,0 0 60px rgba(255,193,7,.8);
+    animation:bulb 1.8s ease-in-out infinite;
+}
+.lamp-stem{
+    position:absolute;
+    right:78px;top:94px;
+    width:6px;height:86px;
+    border-radius:6px;
+    background:linear-gradient(#c8942f,#70531e);
+}
+.lamp-base{
+    position:absolute;
+    right:40px;top:174px;
+    width:82px;height:16px;
+    border-radius:50%;
+    background:linear-gradient(#d7a638,#7e5b20);
+    box-shadow:0 7px 15px rgba(0,0,0,.35);
+}
+@keyframes lampPulse{50%{transform:scale(1.06);opacity:.78}}
+@keyframes bulb{50%{box-shadow:0 0 12px #fff3a6,0 0 38px #ffd166,0 0 75px rgba(255,193,7,.9)}}
+@media(max-width:850px){
+ .lamp-scene{opacity:.42;right:4px;top:2px;transform:scale(.78);transform-origin:top right}
+}
+
+    </style>
+</head>
+
+
+<body>
+
+    <!-- Animated background -->
+
+    <div class="background">
+
+        <div class="circle one"></div>
+
+        <div class="circle two"></div>
+
+        <div class="circle three"></div>
+
+    </div>
+
+
+    <div class="container">
+
+
+        <!-- =========================
+             LEFT SIDE
+        ========================== -->
+
+        <section class="left">
+
+
+            <div class="brand">
+
+                <div class="brand-icon">
+                    💰
+                </div>
+
+                Smart<span>Expense</span>
+
+            </div>
+
+
+            <div class="hero">
+
+
+                <div class="hero-badge">
+
+                    <span class="dot"></span>
+
+                    Start your financial journey
+
+                </div>
+
+
+                <h1>
+
+                    Start managing
+
+                    <br>
+
+                    your
+
+                    <span class="gradient-text">
+                        finances.
+                    </span>
+
+                </h1>
+
+
+                <p>
+
+                    Create your SmartExpense account and
+                    get a clear picture of your income,
+                    expenses, budgets and savings.
+
+                </p>
+
+            </div>
+
+
+            <div class="features">
+
+                <div class="feature">
+                    📊 Smart Analytics
+                </div>
+
+                <div class="feature">
+                    💰 Income Tracking
+                </div>
+
+                <div class="feature">
+                    🎯 Budget Planning
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =========================
+             RIGHT SIDE
+        ========================== -->
+
+        <section class="right">
+
+            <div class="lamp-scene" aria-hidden="true">
+                <div class="lamp-glow"></div>
+                <div class="lamp-shade"></div>
+                <div class="lamp-bulb"></div>
+                <div class="lamp-stem"></div>
+                <div class="lamp-base"></div>
+            </div>
+
+
+
+            <div class="welcome">
+
+                <h2>
+                    Create account ✨
+                </h2>
+
+                <p class="subtitle">
+                    Join SmartExpense and manage your money smarter
+                </p>
+
+            </div>
+
+
+
+            <form id="registerForm">
+
+
+                <!-- NAME -->
+
+                <div class="form-group">
+
+                    <label for="name">
+                        Full Name
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            👤
+                        </span>
+
+                        <input
+                            type="text"
+                            id="name"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            ✉
+                        </span>
+
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- PASSWORD -->
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+                            🔒
+                        </span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Create a password"
+                            minlength="6"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                        >
+                            👁
+                        </button>
+
+                    </div>
+
+
+                    <!-- PASSWORD STRENGTH -->
+
+                    <div
+                        class="strength"
+                        id="strength">
+
+                        <div class="strength-bars">
+
+                            <div class="strength-bar"></div>
+
+                            <div class="strength-bar"></div>
+
+                            <div class="strength-bar"></div>
+
+                            <div class="strength-bar"></div>
+
+                        </div>
+
+                        <div
+                            class="strength-text"
+                            id="strengthText">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- REGISTER BUTTON -->
+
+                <button
+                    type="submit"
+                    class="register-btn"
+                    id="registerButton">
+
+                    <div class="btn-content">
+
+                        <span class="btn-text">
+                            Create Account →
+                        </span>
+
+                        <span class="loader"></span>
+
+                        <span class="success-check"></span>
+
+                    </div>
+
+                </button>
+
+
+                <div
+                    class="message"
+                    id="message">
+                </div>
+
+
+            </form>
+
+
+
+            <div class="divider">
+                Already registered?
+            </div>
+
+
+
+            <div class="login">
+
+                Already have an account?
+
+                <a href="login.html">
+                    Sign in →
+                </a>
+
+            </div>
+
+
+        </section>
+
+    </div>
+
+
+
+    <script>
+
+
+        /* =========================
+           PASSWORD SHOW / HIDE
+        ========================== */
+
+        const passwordInput =
+            document.getElementById(
+                "password"
+            );
+
+        const togglePassword =
+            document.getElementById(
+                "togglePassword"
+            );
+
+
+        togglePassword.addEventListener(
+            "click",
+            function() {
+
+                if (
+                    passwordInput.type ===
+                    "password"
+                ) {
+
+                    passwordInput.type =
+                        "text";
+
+                    togglePassword.textContent =
+                        "🙈";
+
+                } else {
+
+                    passwordInput.type =
+                        "password";
+
+                    togglePassword.textContent =
+                        "👁";
+
+                }
+
+            }
+        );
+
+
+
+        /* =========================
+           PASSWORD STRENGTH
+        ========================== */
+
+        const strength =
+            document.getElementById(
+                "strength"
+            );
+
+        const strengthText =
+            document.getElementById(
+                "strengthText"
+            );
+
+        const strengthBars =
+            document.querySelectorAll(
+                ".strength-bar"
+            );
+
+
+        passwordInput.addEventListener(
+            "input",
+            function() {
+
+                const value =
+                    this.value;
+
+                if (!value) {
+
+                    strength.style.display =
+                        "none";
+
+                    return;
+                }
+
+
+                strength.style.display =
+                    "block";
+
+
+                let score = 0;
+
+
+                if (
+                    value.length >= 6
+                ) {
+                    score++;
+                }
+
+                if (
+                    value.length >= 8
+                ) {
+                    score++;
+                }
+
+                if (
+                    /[A-Z]/.test(value)
+                ) {
+                    score++;
+                }
+
+                if (
+                    /[0-9!@#$%^&*]/.test(value)
+                ) {
+                    score++;
+                }
+
+
+                strengthBars.forEach(
+                    function(bar, index) {
+
+                        if (
+                            index < score
+                        ) {
+
+                            if (score <= 1) {
+
+                                bar.style.background =
+                                    "#ef4444";
+
+                            } else if (
+                                score <= 2
+                            ) {
+
+                                bar.style.background =
+                                    "#f59e0b";
+
+                            } else {
+
+                                bar.style.background =
+                                    "#22c55e";
+
+                            }
+
+                        } else {
+
+                            bar.style.background =
+                                "#e2e8f0";
+                        }
+
+                    }
+                );
+
+
+                if (score <= 1) {
+
+                    strengthText.textContent =
+                        "Weak password";
+
+                    strengthText.style.color =
+                        "#ef4444";
+
+                } else if (
+                    score <= 2
+                ) {
+
+                    strengthText.textContent =
+                        "Medium password";
+
+                    strengthText.style.color =
+                        "#f59e0b";
+
+                } else {
+
+                    strengthText.textContent =
+                        "Strong password";
+
+                    strengthText.style.color =
+                        "#16a34a";
+
+                }
+
+            }
+        );
+
+
+
+        /* =========================
+           REGISTER
+        ========================== */
+
+        document
+            .getElementById(
+                "registerForm"
+            )
+            .addEventListener(
+                "submit",
+                async function(event) {
+
+                    event.preventDefault();
+
+
+                    const name =
+                        document
+                            .getElementById(
+                                "name"
+                            )
+                            .value
+                            .trim();
+
+
+                    const email =
+                        document
+                            .getElementById(
+                                "email"
+                            )
+                            .value
+                            .trim()
+                            .toLowerCase();
+
+
+                    const password =
+                        document
+                            .getElementById(
+                                "password"
+                            )
+                            .value;
+
+
+                    const message =
+                        document.getElementById(
+                            "message"
+                        );
+
+
+                    const registerButton =
+                        document.getElementById(
+                            "registerButton"
+                        );
+
+
+                    /* Loading */
+
+                    registerButton.classList.add(
+                        "loading"
+                    );
+
+                    registerButton.disabled =
+                        true;
+
+                    message.textContent =
+                        "";
+
+
+                    try {
+
+
+                        const response =
+                            await fetch(
+                                "/api/register",
+                                {
+
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type":
+                                            "application/json"
+                                    },
+
+                                    body:
+                                        JSON.stringify({
+
+                                            name:
+                                                name,
+
+                                            email:
+                                                email,
+
+                                            password:
+                                                password
+
+                                        })
+
+                                }
+                            );
+
+
+                        const data =
+                            await response.json();
+
+
+
+                        /* SUCCESS */
+
+                        if (data.success) {
+
+
+                            registerButton.classList.remove(
+                                "loading"
+                            );
+
+
+                            const btnText =
+                                registerButton.querySelector(
+                                    ".btn-text"
+                                );
+
+
+                            const check =
+                                registerButton.querySelector(
+                                    ".success-check"
+                                );
+
+
+                            if (btnText) {
+
+                                btnText.style.display =
+                                    "none";
+                            }
+
+
+                            if (check) {
+
+                                check.style.display =
+                                    "block";
+                            }
+
+
+                            registerButton.style.background =
+                                "linear-gradient(135deg,#16a34a,#22c55e)";
+
+
+                            message.style.color =
+                                "#16a34a";
+
+
+                            message.textContent =
+                                "✓ Account created successfully!";
+
+
+                            /* Go to login */
+
+                            setTimeout(
+                                function() {
+
+                                    document.body.style.transition =
+                                        "opacity .4s ease";
+
+                                    document.body.style.opacity =
+                                        "0";
+
+
+                                    setTimeout(
+                                        function() {
+
+                                            window.location.href =
+                                                "login.html";
+
+                                        },
+                                        400
+                                    );
+
+                                },
+                                900
+                            );
+
+
+                        } else {
+
+
+                            registerButton.classList.remove(
+                                "loading"
+                            );
+
+                            registerButton.disabled =
+                                false;
+
+
+                            message.style.color =
+                                "#dc2626";
+
+
+                            message.textContent =
+                                data.message ||
+                                "Unable to create account.";
+
+                        }
+
+
+                    } catch (error) {
+
+
+                        console.error(error);
+
+
+                        registerButton.classList.remove(
+                            "loading"
+                        );
+
+                        registerButton.disabled =
+                            false;
+
+
+                        message.style.color =
+                            "#dc2626";
+
+
+                        message.textContent =
+                            "Server connection failed.";
+
+                    }
+
+                }
+            );
+
+
+    </script>
+
+</body>
+</html>

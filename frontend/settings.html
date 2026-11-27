@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings • SmartExpense</title>
+<style>
+:root{
+  --primary:#4f46e5;--primary2:#6366f1;--primarySoft:#eef2ff;
+  --bg:#f6f8fc;--surface:#fff;--surface2:#f8fafc;
+  --text:#172033;--muted:#64748b;--border:#e6eaf1;
+  --green:#16a34a;--greenSoft:#ecfdf5;--red:#dc2626;--redSoft:#fff1f2;
+  --amber:#d97706;--amberSoft:#fffbeb;--blue:#2563eb;
+  --shadow:0 10px 30px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:248px;background:#101827;color:#fff;padding:22px 14px;z-index:20;box-shadow:8px 0 28px rgba(15,23,42,.1)}
+.brand{display:flex;align-items:center;gap:10px;padding:5px 9px 27px;font-size:21px;font-weight:850;letter-spacing:-.5px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#818cf8,#4f46e5);display:grid;place-items:center}
+.brand span{color:#818cf8}
+.nav{display:grid;gap:5px}
+.nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:650;transition:.2s}
+.nav a:hover{background:#1e293b;color:#fff;transform:translateX(2px)}
+.nav a.active{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;box-shadow:0 8px 18px rgba(99,102,241,.24)}
+.side-footer{position:absolute;bottom:18px;left:14px;right:14px;padding:12px;border:1px solid #263348;background:#172235;border-radius:12px;color:#94a3b8;font-size:10px;line-height:1.5}
+.main{margin-left:248px;width:calc(100% - 248px);padding:28px;max-width:1500px}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}
+.top h1{font-size:31px;letter-spacing:-1px}.top p{color:var(--muted);font-size:13px;margin-top:6px}
+.top-actions{display:flex;gap:8px}
+.btn{border:1px solid var(--border);background:#fff;color:#334155;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750;transition:.2s}
+.btn:hover{transform:translateY(-1px);border-color:#c7d2fe;color:var(--primary)}
+.btn.primary{background:linear-gradient(135deg,var(--primary2),var(--primary));color:#fff;border-color:transparent}
+.hero{background:linear-gradient(135deg,#3730a3,#6366f1 55%,#2563eb);color:#fff;border-radius:22px;padding:25px 27px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;box-shadow:0 18px 42px rgba(79,70,229,.19);margin-bottom:20px}
+.hero:after{content:"";position:absolute;width:250px;height:250px;border:1px solid rgba(255,255,255,.15);border-radius:50%;right:-70px;bottom:-135px}
+.hero-content{position:relative;z-index:1}.hero h2{font-size:22px}.hero p{margin-top:5px;font-size:12px;color:rgba(255,255,255,.8)}
+.hero-badge{position:relative;z-index:1;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:11px;font-weight:800}
+.layout-grid{display:grid;grid-template-columns:235px 1fr;gap:18px;align-items:start}
+.settings-nav{background:#fff;border:1px solid var(--border);border-radius:17px;padding:9px;box-shadow:var(--shadow);position:sticky;top:20px}
+.settings-nav button{display:flex;width:100%;border:0;background:transparent;padding:11px 12px;border-radius:10px;align-items:center;gap:10px;text-align:left;color:#64748b;font-size:12px;font-weight:700}
+.settings-nav button:hover{background:#f8fafc;color:#334155}
+.settings-nav button.active{background:#eef2ff;color:#4f46e5}
+.settings-nav small{display:block;padding:10px 12px 6px;color:#94a3b8;font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.08em}
+.content{display:grid;gap:17px}
+.section{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:var(--shadow);scroll-margin-top:20px}
+.section-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:18px}
+.section-title{display:flex;align-items:center;gap:11px}.section-icon{width:39px;height:39px;border-radius:11px;background:var(--primarySoft);display:grid;place-items:center;font-size:17px}
+.section h2{font-size:17px}.section-head p{font-size:11px;color:var(--muted);margin-top:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}.field label{display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:7px}
+.field input,.field select{width:100%;height:43px;border:1px solid #dfe4ec;background:#f8fafc;border-radius:10px;padding:0 12px;color:var(--text);outline:0;font-size:12px}
+.field input:focus,.field select:focus{border-color:#818cf8;background:#fff;box-shadow:0 0 0 4px rgba(99,102,241,.08)}
+.field input[readonly]{color:#64748b;background:#f1f5f9}
+.row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-bottom:1px solid #eef1f5}
+.row:last-child{border-bottom:0}.row-info strong{font-size:12px;display:block}.row-info span{font-size:10px;color:var(--muted);display:block;margin-top:3px;line-height:1.45}
+.switch{width:45px;height:24px;position:relative;flex-shrink:0}.switch input{display:none}.slider{position:absolute;inset:0;background:#cbd5e1;border-radius:99px;transition:.2s}.slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 2px 5px #0002;transition:.2s}.switch input:checked+.slider{background:#6366f1}.switch input:checked+.slider:before{transform:translateX(21px)}
+.stat{padding:15px;border:1px solid #edf0f5;background:#f8fafc;border-radius:12px}.stat small{color:var(--muted);font-size:9px;font-weight:800}.stat strong{display:block;font-size:17px;margin-top:5px}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.choice{border:1px solid var(--border);border-radius:12px;padding:14px;background:#fff;cursor:pointer;transition:.2s}.choice:hover{border-color:#c7d2fe;transform:translateY(-2px)}.choice.selected{border-color:#818cf8;background:#eef2ff;box-shadow:0 0 0 2px rgba(99,102,241,.08)}.choice strong{display:block;font-size:11px}.choice span{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+.security{display:grid;grid-template-columns:1fr 1fr;gap:12px}.security-card{padding:15px;border:1px solid #e5e9f0;border-radius:12px;background:#f8fafc}.security-card strong{font-size:12px}.security-card p{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5}.security-status{display:inline-flex;margin-top:9px;padding:4px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:9px;font-weight:800}
+.danger-zone{border-color:#fecaca;background:#fffafa}.danger-zone .section-icon{background:#fee2e2;color:#dc2626}.danger-btn{background:#fff1f2;color:#dc2626;border:1px solid #fecaca}
+.message{font-size:11px;font-weight:750;margin-top:10px;min-height:15px}
+.toast{position:fixed;right:24px;bottom:24px;background:#172033;color:#fff;padding:12px 15px;border-radius:11px;font-size:11px;box-shadow:0 15px 35px #0003;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;z-index:50}.toast.show{opacity:1;transform:translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;place-items:center;z-index:60;padding:20px}.modal-backdrop.show{display:grid}.modal{width:min(460px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 25px 70px #0003}.modal h3{font-size:17px}.modal p{font-size:11px;color:var(--muted);margin:6px 0 16px;line-height:1.5}.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:1050px){.layout-grid{grid-template-columns:1fr}.settings-nav{position:static;display:flex;overflow:auto;gap:4px}.settings-nav small{display:none}.settings-nav button{white-space:nowrap;width:auto}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.sidebar{width:70px;padding:20px 8px}.brand{justify-content:center;padding:3px 0 25px}.brand-text{display:none}.nav a{justify-content:center;font-size:0;padding:12px}.nav a:first-letter{font-size:18px}.side-footer{display:none}.main{margin-left:70px;width:calc(100% - 70px);padding:18px 14px}.top{flex-direction:column}.top-actions{width:100%}.top-actions .btn{flex:1}.grid2,.security{grid-template-columns:1fr}}
+@media(max-width:560px){.hero{padding:21px;align-items:flex-start;flex-direction:column;gap:15px}.grid3,.choice-grid{grid-template-columns:1fr}.section{padding:18px}.settings-nav button{font-size:10px}.main{padding:14px 10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">₹</div><div class="brand-text">Smart<span>Expense</span></div></div>
+  <nav class="nav">
+    <a href="dashboard.html">🏠 <span>Dashboard</span></a>
+    <a href="transactions.html">💳 <span>Transactions</span></a>
+    <a href="budgets.html">🎯 <span>Budgets</span></a>
+    <a href="analytics.html">📊 <span>Analytics</span></a>
+    <a href="ai-assistant.html">🤖 <span>AI Assistant</span></a>
+    <a href="reports.html">📄 <span>Reports</span></a>
+    <a href="calendar.html">📅 <span>Calendar</span></a>
+    <a class="active" href="settings.html">⚙️ <span>Settings</span></a>
+  </nav>
+  <div class="side-footer">SmartExpense<br>Personal Finance Workspace<br><b style="color:#a5b4fc">v2.0 Pro</b></div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div><h1>Settings & Control Center</h1><p>Manage your profile, preferences, appearance, privacy and SmartExpense experience.</p></div>
+    <div class="top-actions">
+      <button class="btn" onclick="resetPreferences()">↺ Reset</button>
+      <button class="btn primary" onclick="saveAllSettings()">✓ Save Settings</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-content">
+      <h2 id="heroName">Your SmartExpense workspace</h2>
+      <p id="heroEmail">Manage everything from one place.</p>
+    </div>
+    <div class="hero-badge">● Account Active</div>
+  </div>
+
+  <div class="layout-grid">
+    <aside class="settings-nav">
+      <small>Settings Menu</small>
+      <button class="active" onclick="scrollToSection('profile',this)">👤 Profile</button>
+      <button onclick="scrollToSection('preferences',this)">⚙️ Preferences</button>
+      <button onclick="scrollToSection('appearance',this)">🎨 Appearance</button>
+      <button onclick="scrollToSection('finance',this)">💰 Finance</button>
+      <button onclick="scrollToSection('notifications',this)">🔔 Notifications</button>
+      <button onclick="scrollToSection('privacy',this)">🔐 Privacy</button>
+      <button onclick="scrollToSection('data',this)">🗂️ Data & Backup</button>
+      <button onclick="scrollToSection('about',this)">ℹ️ About</button>
+    </aside>
+
+    <div class="content">
+
+      <!-- 1-4 PROFILE / ACCOUNT -->
+      <section class="section" id="profile">
+        <div class="section-head"><div class="section-title"><div class="section-icon">👤</div><div><h2>Profile & Account</h2><p>Update the identity shown across your finance workspace.</p></div></div><span class="active-status" style="color:#15803d;background:#dcfce7;padding:5px 9px;border-radius:999px;font-size:9px;font-weight:800">ACTIVE</span></div>
+        <div class="grid2">
+          <div class="field"><label>FULL NAME</label><input id="name" placeholder="Your name"></div>
+          <div class="field"><label>EMAIL ADDRESS</label><input id="email" readonly></div>
+        </div>
+        <div class="grid3" style="margin-top:5px">
+          <div class="stat"><small>ACCOUNT TYPE</small><strong>Personal</strong></div>
+          <div class="stat"><small>PLATFORM</small><strong>SmartExpense</strong></div>
+          <div class="stat"><small>LOCAL PROFILE</small><strong id="profileStatus">Ready</strong></div>
+        </div>
+        <button class="btn primary" style="margin-top:15px" onclick="saveProfile()">Save Profile</button>
+        <div class="message" id="message"></div>
+      </section>
+
+      <!-- 5-9 PREFERENCES -->
+      <section class="section" id="preferences">
+        <div class="section-head"><div class="section-title"><div class="section-icon">⚙️</div><div><h2>Smart Preferences</h2><p>Control how SmartExpense behaves while you use it.</p></div></div></div>
+        <div class="row"><div class="row-info"><strong>Smart Insights</strong><span>Show spending insights and financial observations.</span></div><label class="switch"><input id="insightsToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+        <div class="row"><div class="row-info"><strong>Auto Save</strong><span>Persist application preferences automatically.</span></div><label class="switch"><input id="autoSaveToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+        <div class="row"><div class="row-info"><strong>Compact Dashboard</strong><span>Use a denser layout for faster scanning.</span></div><label class="switch"><input id="compactToggle" type="checkbox" onchange="savePreferences()"><span class="slider"></span></label></div>
+        <div class="row"><div class="row-info"><strong>Confirm Before Delete</strong><span>Ask before removing transactions or saved data.</span></div><label class="switch"><input id="confirmDeleteToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+        <div class="row"><div class="row-info"><strong>Animations</strong><span>Enable subtle transitions throughout the interface.</span></div><label class="switch"><input id="animationToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+      </section>
+
+      <!-- 10-12 APPEARANCE -->
+      <section class="section" id="appearance">
+        <div class="section-head"><div class="section-title"><div class="section-icon">🎨</div><div><h2>Appearance</h2><p>Choose the visual style for your workspace.</p></div></div></div>
+        <div class="field"><label>INTERFACE THEME</label><select id="theme" onchange="changeTheme()"><option value="light">☀️ Light / Day Mode</option><option value="dark">🌙 Dark Mode</option></select></div>
+        <div style="margin-top:16px"><label style="display:block;font-size:11px;font-weight:800;color:#475569;margin-bottom:8px">COLOR ACCENT</label>
+          <div class="choice-grid">
+            <div class="choice selected" data-accent="indigo" onclick="setAccent('indigo',this)"><strong>Indigo</strong><span>SmartExpense default</span></div>
+            <div class="choice" data-accent="blue" onclick="setAccent('blue',this)"><strong>Blue</strong><span>Clean corporate</span></div>
+            <div class="choice" data-accent="green" onclick="setAccent('green',this)"><strong>Green</strong><span>Finance focused</span></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px"><div class="row-info"><strong>Interface Status</strong><span>Current visual mode.</span></div><b id="themeStatus" style="font-size:11px">Light / Day Mode</b></div>
+      </section>
+
+      <!-- 13-15 FINANCE -->
+      <section class="section" id="finance">
+        <div class="section-head"><div class="section-title"><div class="section-icon">💰</div><div><h2>Finance Defaults</h2><p>Set the defaults used by your personal finance workflow.</p></div></div></div>
+        <div class="grid2">
+          <div class="field"><label>CURRENCY</label><select id="currency"><option>INR — Indian Rupee (₹)</option><option>NPR — Nepalese Rupee (रू)</option><option>USD — US Dollar ($)</option><option>EUR — Euro (€)</option></select></div>
+          <div class="field"><label>MONTH START</label><select id="monthStart"><option value="1">1st of every month</option><option value="5">5th of every month</option><option value="15">15th of every month</option></select></div>
+        </div>
+        <div class="row"><div class="row-info"><strong>Show Savings Rate</strong><span>Display savings percentage on dashboard.</span></div><label class="switch"><input id="savingsToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+        <div class="row"><div class="row-info"><strong>Budget Warnings</strong><span>Highlight categories approaching their limits.</span></div><label class="switch"><input id="budgetToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+      </section>
+
+      <!-- 16-18 NOTIFICATIONS -->
+      <section class="section" id="notifications">
+        <div class="section-head"><div class="section-title"><div class="section-icon">🔔</div><div><h2>Notifications & Alerts</h2><p>Choose which financial events deserve your attention.</p></div></div></div>
+        <div class="row"><div class="row-info"><strong>Important Notifications</strong><span>Account and application alerts.</span></div><label class="switch"><input id="notificationToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+        <div class="row"><div class="row-info"><strong>Budget Alerts</strong><span>Notify when a category gets close to its budget.</span></div><label class="switch"><input id="budgetAlertsToggle" type="checkbox" checked onchange="savePreferences()"><span class="slider"></span></label></div>
+        <div class="row"><div class="row-info"><strong>Weekly Summary</strong><span>Keep a weekly review preference for future reports.</span></div><label class="switch"><input id="weeklyToggle" type="checkbox" onchange="savePreferences()"><span class="slider"></span></label></div>
+      </section>
+
+      <!-- 19-21 PRIVACY -->
+      <section class="section" id="privacy">
+        <div class="section-head"><div class="section-title"><div class="section-icon">🔐</div><div><h2>Privacy & Security</h2><p>Review local session and data-handling controls.</p></div></div></div>
+        <div class="security">
+          <div class="security-card"><strong>🔒 Password Protection</strong><p>Your account password is handled by your authentication system rather than being displayed here.</p><span class="security-status">Protected</span></div>
+          <div class="security-card"><strong>🖥️ Current Session</strong><p>This browser currently has a SmartExpense user session stored locally.</p><span class="security-status">Active</span></div>
+          <div class="security-card"><strong>💾 Local Preferences</strong><p>Settings such as preferences and theme are stored in browser localStorage.</p><span class="security-status">Enabled</span></div>
+          <div class="security-card"><strong>🧩 App Permissions</strong><p>No additional browser permission is required by this settings page.</p><span class="security-status">Standard</span></div>
+        </div>
+      </section>
+
+      <!-- 22-24 DATA -->
+      <section class="section" id="data">
+        <div class="section-head"><div class="section-title"><div class="section-icon">🗂️</div><div><h2>Data & Backup</h2><p>Manage your local settings data without touching transaction records.</p></div></div></div>
+        <div class="grid3">
+          <div class="stat"><small>SETTINGS STATUS</small><strong id="dataStatus">Synced</strong></div>
+          <div class="stat"><small>PREFERENCE KEYS</small><strong id="prefCount">—</strong></div>
+          <div class="stat"><small>THEME</small><strong id="dataTheme">Light</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px">
+          <button class="btn" onclick="exportSettings()">⬇ Export Settings</button>
+          <button class="btn" onclick="importSettings()">⬆ Import Settings</button>
+          <button class="btn" onclick="resetPreferences()">↺ Restore Defaults</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+        </div>
+      </section>
+
+      <!-- 25 ABOUT -->
+      <section class="section" id="about">
+        <div class="section-head"><div class="section-title"><div class="section-icon">ℹ️</div><div><h2>About SmartExpense</h2><p>Application information and quick navigation.</p></div></div></div>
+        <div class="grid3">
+          <div class="stat"><small>PRODUCT</small><strong>SmartExpense</strong></div>
+          <div class="stat"><small>EDITION</small><strong>Pro Workspace</strong></div>
+          <div class="stat"><small>UI MODE</small><strong>Day First</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px">
+          <button class="btn" onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+          <button class="btn" onclick="location.href='reports.html'">📄 Reports</button>
+          <button class="btn" onclick="location.href='transactions.html'">💳 Transactions</button>
+        </div>
+      </section>
+
+      <section class="section danger-zone">
+        <div class="section-head"><div class="section-title"><div class="section-icon">🚪</div><div><h2>Session & Logout</h2><p>Sign out from this browser session.</p></div></div></div>
+        <div style="display:flex;justify-content:space-between;gap:15px;align-items:center">
+          <div><strong style="font-size:12px">Sign out of SmartExpense</strong><p style="font-size:10px;color:#64748b;margin-top:4px">You will be redirected to the login page.</p></div>
+          <button class="btn danger-btn" onclick="logout()">Logout</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="toast" id="toast">Settings saved</div>
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Confirm</h3>
+    <p id="modalText">Are you sure?</p>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="modalConfirm">Confirm</button></div>
+  </div>
+</div>
+
+<script>
+let user=JSON.parse(localStorage.getItem("user")||"null");
+if(!user||!user.email){location.href="login.html";}
+
+const defaults={
+  insights:true,autoSave:true,compact:false,confirmDelete:true,animations:true,
+  savings:true,budgetWarnings:true,notifications:true,budgetAlerts:true,weekly:false,
+  currency:"INR — Indian Rupee (₹)",monthStart:"1"
+};
+
+function $(id){return document.getElementById(id)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove("show"),2200)}
+function scrollToSection(id,btn){
+  $(id)?.scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelectorAll(".settings-nav button").forEach(b=>b.classList.remove("active"));
+  btn?.classList.add("active");
+}
+function loadProfile(){
+  $("name").value=user.name||"";
+  $("email").value=user.email||"";
+  $("heroName").textContent=(user.name||"Your")+"’s SmartExpense workspace";
+  $("heroEmail").textContent=user.email||"Manage your finance settings from one place.";
+}
+function saveProfile(){
+  const n=$("name").value.trim();
+  if(!n){$("message").textContent="Name cannot be empty."; $("message").style.color="#dc2626"; return}
+  user.name=n;localStorage.setItem("user",JSON.stringify(user));loadProfile();
+  $("message").textContent="Profile updated successfully.";$("message").style.color="#16a34a";toast("Profile saved");
+}
+function readPreferences(){
+  const saved=JSON.parse(localStorage.getItem("smartExpensePreferences")||"null")||{};
+  const merged={...defaults,...saved};
+  Object.keys(merged).forEach(k=>{const el=$(k+"Toggle");if(el)el.checked=!!merged[k]});
+  $("currency").value=merged.currency||defaults.currency;
+  $("monthStart").value=merged.monthStart||"1";
+  $("prefCount").textContent=Object.keys(merged).length;
+}
+function savePreferences(){
+  const p={};
+  ["insights","autoSave","compact","confirmDelete","animations","savings","budgetWarnings","notifications","budgetAlerts","weekly"].forEach(k=>{
+    const el=$(k+"Toggle");if(el)p[k]=el.checked;
+  });
+  p.currency=$("currency").value;p.monthStart=$("monthStart").value;
+  localStorage.setItem("smartExpensePreferences",JSON.stringify(p));
+  $("prefCount").textContent=Object.keys(p).length;
+  toast("Preferences saved");
+}
+function applyTheme(theme){
+  // This page is deliberately day-mode first. Dark mode is still stored for app compatibility.
+  if(theme==="dark"){
+    document.body.style.filter="brightness(.96)";
+    document.documentElement.style.setProperty("--bg","#eef1f7");
+  }else{
+    document.body.style.filter="none";
+    document.documentElement.style.setProperty("--bg","#f6f8fc");
+  }
+}
+function loadTheme(){
+  const theme=localStorage.getItem("smartExpenseTheme")||"light";
+  $("theme").value=theme;$("themeStatus").textContent=theme==="dark"?"Dark Mode":"Light / Day Mode";
+  $("dataTheme").textContent=theme==="dark"?"Dark":"Light";
+  applyTheme(theme);
+}
+function changeTheme(){
+  const theme=$("theme").value;localStorage.setItem("smartExpenseTheme",theme);
+  $("themeStatus").textContent=theme==="dark"?"Dark Mode":"Light / Day Mode";
+  $("dataTheme").textContent=theme==="dark"?"Dark":"Light";applyTheme(theme);toast("Theme updated");
+}
+function setAccent(name,el){
+  document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");
+  localStorage.setItem("smartExpenseAccent",name);
+  const colors={indigo:["#4f46e5","#6366f1"],blue:["#2563eb","#3b82f6"],green:["#15803d","#16a34a"]};
+  const c=colors[name]||colors.indigo;document.documentElement.style.setProperty("--primary",c[0]);document.documentElement.style.setProperty("--primary2",c[1]);
+  toast(name.charAt(0).toUpperCase()+name.slice(1)+" accent selected");
+}
+function loadAccent(){
+  const a=localStorage.getItem("smartExpenseAccent")||"indigo";
+  const el=document.querySelector('[data-accent="'+a+'"]');if(el)setAccent(a,el);
+}
+function saveAllSettings(){savePreferences();toast("All settings saved")}
+function resetPreferences(){
+  showConfirm("Restore defaults?","This resets SmartExpense preferences and appearance settings, but does not delete transactions.",()=>{
+    localStorage.setItem("smartExpensePreferences",JSON.stringify(defaults));
+    localStorage.setItem("smartExpenseTheme","light");localStorage.setItem("smartExpenseAccent","indigo");
+    readPreferences();loadTheme();loadAccent();toast("Defaults restored");
+  });
+}
+function exportSettings(){
+  const payload={
+    app:"SmartExpense",exportedAt:new Date().toISOString(),
+    preferences:JSON.parse(localStorage.getItem("smartExpensePreferences")||"{}"),
+    theme:localStorage.getItem("smartExpenseTheme")||"light",
+    accent:localStorage.getItem("smartExpenseAccent")||"indigo"
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="smartexpense-settings.json";a.click();URL.revokeObjectURL(a.href);toast("Settings exported");
+}
+function importSettings(){$("importFile").click()}
+function handleImport(e){
+  const file=e.target.files?.[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const x=JSON.parse(reader.result);
+      if(x.preferences)localStorage.setItem("smartExpensePreferences",JSON.stringify({...defaults,...x.preferences}));
+      if(x.theme)localStorage.setItem("smartExpenseTheme",x.theme);
+      if(x.accent)localStorage.setItem("smartExpenseAccent",x.accent);
+      readPreferences();loadTheme();loadAccent();toast("Settings imported");
+    }catch{toast("Invalid settings file")}
+  };reader.readAsText(file);e.target.value="";
+}
+function showConfirm(title,text,action){$("modalTitle").textContent=title;$("modalText").textContent=text;$("modal").classList.add("show");$("modalConfirm").onclick=()=>{closeModal();action()}}
+function closeModal(){$("modal").classList.remove("show")}
+function logout(){
+  showConfirm("Sign out?","You will be redirected to the login page. Your saved transaction data is not deleted by this action.",()=>{
+    localStorage.removeItem("user");location.href="login.html";
+  });
+}
+
+loadProfile();readPreferences();loadTheme();loadAccent();
+</script>
+</body>
+</html>

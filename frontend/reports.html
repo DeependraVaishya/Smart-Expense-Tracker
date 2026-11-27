@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - SmartExpense</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="theme.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
+:root{--bg:#f5f7fb;--surface:#fff;--text:#172033;--muted:#64748b;--line:#e7ebf2;--primary:#6366f1;--primary2:#4f46e5;--green:#16a34a;--red:#dc2626;--amber:#d97706;--shadow:0 10px 30px rgba(15,23,42,.07)}
+body{background:var(--bg);color:var(--text)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:#111827;color:#fff;padding:24px 16px;z-index:20}
+.logo{font-size:22px;font-weight:800;padding:0 10px;margin-bottom:32px}.logo span{color:#818cf8}
+.menu a{display:flex;align-items:center;gap:10px;color:#cbd5e1;text-decoration:none;padding:12px 14px;border-radius:10px;margin:5px 0;font-size:14px;transition:.2s}
+.menu a:hover,.menu a.active{background:var(--primary);color:#fff;transform:translateX(2px)}
+.main{margin-left:250px;padding:28px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+.eyebrow{color:var(--primary);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+h1{font-size:30px;margin-top:5px}.subtitle{color:var(--muted);margin-top:6px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}.btn:hover{border-color:#c7cdfd}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.primary:hover{background:var(--primary2)}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.filters{padding:16px;margin-bottom:18px;display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:12px;align-items:end}
+.field label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:7px}
+select,input{width:100%;padding:11px 12px;border:1px solid #dbe1ea;border-radius:10px;background:var(--surface);color:var(--text);outline:none}
+select:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.card{padding:18px;position:relative;overflow:hidden}.card:after{content:"";position:absolute;width:60px;height:60px;border-radius:50%;right:-25px;top:-25px;background:rgba(99,102,241,.07)}
+.card h3{font-size:12px;color:var(--muted);margin-bottom:9px}.value{font-size:23px;font-weight:800}.income{color:var(--green)}.expense{color:var(--red)}.warning{color:var(--amber)}
+.kpi-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.trend{font-size:11px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin-bottom:18px}
+.report-box{padding:20px}.report-box h2{font-size:17px;margin-bottom:15px}.chart-wrap{height:300px}
+.insight-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.insight{padding:14px 16px;background:linear-gradient(135deg,#fff,#f8f9ff);border:1px solid var(--line);border-radius:13px}
+.insight small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.insight strong{font-size:14px}
+.table-panel{padding:20px;margin-bottom:18px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-head h2{font-size:17px}.search{max-width:260px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#f8fafc}tbody tr:hover{background:#fafbff}
+.badge{display:inline-flex;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:800}.badge.in{background:#dcfce7;color:#15803d}.badge.out{background:#fee2e2;color:#b91c1c}
+.progress{height:7px;background:#edf0f5;border-radius:99px;overflow:hidden;min-width:90px}.progress i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.empty{text-align:center;padding:35px;color:var(--muted)}.status{font-size:12px;color:var(--muted);margin-left:auto}
+@media(max-width:1050px){.summary-grid{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.insight-strip{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.sidebar{width:70px;padding:20px 9px}.logo{font-size:0;padding:0 8px}.logo span{display:none}.logo:before{content:"S";font-size:23px;color:#fff}.menu a{font-size:0;justify-content:center;padding:13px 5px}.main{margin-left:70px;padding:18px}.topbar{flex-direction:column}.summary-grid,.insight-strip{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.btn{flex:1}}
+@media print{.sidebar,.filters,.actions{display:none!important}.main{margin:0;width:100%;padding:0}.panel,.card,.report-box{box-shadow:none;border:1px solid #ddd}body{background:#fff}.charts{break-inside:avoid}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div class="logo">Smart<span>Expense</span></div>
+<nav class="menu">
+<a href="dashboard.html">🏠 Dashboard</a><a href="transactions.html">💳 Transactions</a>
+<a href="budgets.html">🎯 Budgets</a><a href="analytics.html">📊 Analytics</a>
+<a href="ai-assistant.html">🤖 AI Assistant</a><a class="active" href="reports.html">📄 Reports</a>
+<a href="calendar.html">📅 Calendar</a><a href="settings.html">⚙️ Settings</a>
+</nav></aside>
+
+<main class="main">
+<header class="topbar"><div><div class="eyebrow">SmartExpense • Financial Overview</div>
+<h1>Financial Reports</h1><p class="subtitle" id="reportSubtitle">Track income, spending and savings in one place.</p></div>
+<div class="actions"><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn" id="printBtn">🖨 Print</button><button class="btn primary" id="csvBtn">📥 Export CSV</button></div></header>
+
+<section class="panel filters">
+<div class="field"><label>REPORT PERIOD</label><select id="monthFilter"><option value="">All available months</option></select></div>
+<div class="field"><label>TRANSACTION TYPE</label><select id="typeFilter"><option value="all">All transactions</option><option value="income">Income only</option><option value="expense">Expenses only</option></select></div>
+<div class="field"><label>SEARCH</label><input id="searchInput" placeholder="Category, description, method..."></div>
+<button class="btn" id="clearBtn">Clear Filters</button>
+</section>
+
+<section class="summary-grid">
+<div class="card"><h3>TOTAL INCOME</h3><div class="value income" id="totalIncome">₹0.00</div></div>
+<div class="card"><h3>TOTAL EXPENSES</h3><div class="value expense" id="totalExpenses">₹0.00</div></div>
+<div class="card"><h3>NET SAVINGS</h3><div class="kpi-row"><div class="value" id="netSavings">₹0.00</div><span class="trend" id="savingState">—</span></div></div>
+<div class="card"><h3>TRANSACTIONS</h3><div class="value" id="transactionCount">0</div></div>
+</section>
+
+<section class="insight-strip">
+<div class="insight"><small>AVERAGE EXPENSE</small><strong id="averageExpense">₹0.00</strong></div>
+<div class="insight"><small>HIGHEST EXPENSE</small><strong class="expense" id="highestExpense">₹0.00</strong></div>
+<div class="insight"><small>TOP SPENDING CATEGORY</small><strong id="topCategory">—</strong></div>
+<div class="insight"><small>SAVINGS RATE</small><strong id="savingsRate">0%</strong></div>
+</section>
+
+<section class="charts">
+<div class="panel report-box"><div class="section-head"><h2>Category Spending</h2><span class="status" id="categoryStatus">—</span></div><div class="chart-wrap"><canvas id="reportCategoryChart"></canvas></div></div>
+<div class="panel report-box"><div class="section-head"><h2>Daily Expense Trend</h2><span class="status" id="trendStatus">—</span></div><div class="chart-wrap"><canvas id="reportTrendChart"></canvas></div></div>
+</section>
+
+<section class="panel table-panel"><div class="section-head"><h2>Category Summary</h2><span class="status" id="categoryCount">0 categories</span></div>
+<div class="table-wrap"><table><thead><tr><th>Category</th><th>Transactions</th><th>Total Spent</th><th>Share</th><th>Visual</th></tr></thead><tbody id="categorySummaryTable"></tbody></table></div></section>
+
+<section class="panel table-panel"><div class="section-head"><h2>Transaction Report</h2><span class="status" id="tableStatus">0 records</span></div>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Payment Method</th><th>Amount</th></tr></thead><tbody id="reportTable"></tbody></table></div></section>
+</main>
+
+<script>
+let user=null;try{user=JSON.parse(localStorage.getItem("user")||"null")}catch(e){}
+if(!user||!user.email)window.location.href="login.html";
+let allTransactions=[],categoryChart=null,trendChart=null,filteredCache=[];
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function dateOnly(v){
+ if(!v)return null;const s=String(v).trim();
+ let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+ m=s.match(/^(\d{4})\/(\d{2})\/(\d{2})/);if(m)return m[1]+"-"+m[2]+"-"+m[3];
+ const d=new Date(s);if(!isNaN(d.getTime()))return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ return null;
+}
+function getMonth(v){const d=dateOnly(v);return d?d.slice(0,7):null}
+function monthLabel(m){if(!m)return"";const p=m.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleString("en-US",{month:"long",year:"numeric"})}
+function isIncome(t){return String(t.type||t.transaction_type||"").toLowerCase()==="income"}
+function isExpense(t){return String(t.type||t.transaction_type||"").toLowerCase()==="expense"}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+
+function populateMonths(){
+ const months=[...new Set(allTransactions.map(t=>getMonth(t.date)).filter(Boolean))].sort().reverse();
+ $("monthFilter").innerHTML='<option value="">All available months</option>';
+ months.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=monthLabel(m);$("monthFilter").appendChild(o)});
+ if(months.length)$("monthFilter").value=months[0];
+}
+function getFiltered(){
+ const month=$("monthFilter").value,type=$("typeFilter").value,q=$("searchInput").value.trim().toLowerCase();
+ return allTransactions.filter(t=>{
+  if(month&&getMonth(t.date)!==month)return false;
+  if(type==="income"&&!isIncome(t))return false;
+  if(type==="expense"&&!isExpense(t))return false;
+  if(q&&!([t.category,t.description,t.payment_method,t.paymentMethod,t.type].join(" ").toLowerCase().includes(q)))return false;
+  return true;
+ });
+}
+function generateReport(){
+ const tx=getFiltered(),incomes=tx.filter(isIncome),expenses=tx.filter(isExpense);filteredCache=tx;
+ const income=incomes.reduce((s,t)=>s+(Number(t.amount)||0),0),expense=expenses.reduce((s,t)=>s+(Number(t.amount)||0),0),savings=income-expense;
+ $("totalIncome").textContent=money(income);$("totalExpenses").textContent=money(expense);$("netSavings").textContent=money(savings);$("transactionCount").textContent=tx.length;
+ $("savingState").textContent=savings>0?"Positive balance":savings<0?"Overspending":"Balanced";
+ $("averageExpense").textContent=money(expenses.length?expense/expenses.length:0);
+ $("highestExpense").textContent=money(expenses.length?Math.max(...expenses.map(t=>Number(t.amount)||0)):0);
+ $("savingsRate").textContent=(income?(savings/income)*100:0).toFixed(1)+"%";
+ const cat={};expenses.forEach(t=>{const c=t.category||"Other";if(!cat[c])cat[c]={amount:0,count:0};cat[c].amount+=Number(t.amount)||0;cat[c].count++});
+ const cats=Object.keys(cat).sort((a,b)=>cat[b].amount-cat[a].amount);
+ $("topCategory").textContent=cats[0]||"—";$("categoryCount").textContent=cats.length+" categor"+(cats.length===1?"y":"ies");
+ $("categoryStatus").textContent=expense?money(expense)+" total expense":"No expenses";$("trendStatus").textContent=expenses.length+" expense records";
+ $("tableStatus").textContent=tx.length+" records";$("reportSubtitle").textContent=$("monthFilter").value?"Report for "+monthLabel($("monthFilter").value)+".":"All available transaction data.";
+ createCategoryChart(cat);createTrendChart(expenses);renderCategorySummary(cat,expense);renderTable(tx);
+}
+function createCategoryChart(cat){
+ if(categoryChart)categoryChart.destroy();const labels=Object.keys(cat),values=labels.map(c=>cat[c].amount);
+ categoryChart=new Chart($("reportCategoryChart"),{type:"doughnut",data:{labels:labels.length?labels:["No Expenses"],datasets:[{data:labels.length?values:[1],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.label+": "+money(c.raw)}}}}});
+}
+function createTrendChart(expenses){
+ if(trendChart)trendChart.destroy();const daily={};expenses.forEach(t=>{const d=dateOnly(t.date)||"Unknown";daily[d]=(daily[d]||0)+(Number(t.amount)||0)});
+ const labels=Object.keys(daily).sort(),values=labels.map(d=>daily[d]);
+ trendChart=new Chart($("reportTrendChart"),{type:"line",data:{labels,datasets:[{label:"Daily Expenses",data:values,tension:.35,fill:true,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{callback:v=>"₹"+Number(v).toLocaleString("en-IN")}}},plugins:{tooltip:{callbacks:{label:c=>"Spent: "+money(c.raw)}}}}});
+}
+function renderCategorySummary(cat,total){
+ const table=$("categorySummaryTable");table.innerHTML="";const cats=Object.keys(cat).sort((a,b)=>cat[b].amount-cat[a].amount);
+ if(!cats.length){table.innerHTML='<tr><td colspan="5" class="empty">No expense data available.</td></tr>';return}
+ cats.forEach(c=>{const x=cat[c],pct=total?x.amount/total*100:0,tr=document.createElement("tr");
+ tr.innerHTML='<td><strong>'+esc(c)+'</strong></td><td>'+x.count+'</td><td>'+money(x.amount)+'</td><td>'+pct.toFixed(1)+'%</td><td><div class="progress"><i style="width:'+Math.min(pct,100)+'%"></i></div></td>';table.appendChild(tr)});
+}
+function renderTable(tx){
+ const table=$("reportTable");table.innerHTML="";if(!tx.length){table.innerHTML='<tr><td colspan="6" class="empty">No transactions match the selected filters.</td></tr>';return}
+ [...tx].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).forEach(t=>{const inc=isIncome(t),tr=document.createElement("tr");
+ tr.innerHTML='<td>'+esc(t.date||"-")+'</td><td><span class="badge '+(inc?"in":"out")+'">'+(inc?"Income":"Expense")+'</span></td><td>'+esc(t.category||"-")+'</td><td>'+esc(t.description||"-")+'</td><td>'+esc(t.payment_method||t.paymentMethod||"-")+'</td><td class="'+(inc?"income":"expense")+'"><strong>'+(inc?"+":"-")+money(t.amount)+'</strong></td>';table.appendChild(tr)});
+}
+async function loadTransactions(){
+ $("tableStatus").textContent="Loading...";
+ try{const res=await fetch("/api/transactions/"+encodeURIComponent(user.email),{cache:"no-store"});if(!res.ok)throw Error("Server error: "+res.status);
+ const data=await res.json();allTransactions=Array.isArray(data)?data:(data.transactions||[]);populateMonths();generateReport();
+ }catch(e){console.error(e);$("reportTable").innerHTML='<tr><td colspan="6" class="empty">Unable to load report data. Check your server connection.</td></tr>';$("tableStatus").textContent="Load failed"}
+}
+function downloadCSV(){
+ if(!filteredCache.length){alert("No transactions available to export.");return}
+ const headers=["Date","Type","Category","Description","Payment Method","Amount"],rows=filteredCache.map(t=>[t.date||"",t.type||"",t.category||"",t.description||"",t.payment_method||t.paymentMethod||"",t.amount||""]);
+ const csv=[headers,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="SmartExpense_Report_"+($("monthFilter").value||"All")+".csv";a.click();URL.revokeObjectURL(url);
+}
+$("monthFilter").addEventListener("change",generateReport);$("typeFilter").addEventListener("change",generateReport);$("searchInput").addEventListener("input",generateReport);
+$("clearBtn").onclick=()=>{$("monthFilter").value="";$("typeFilter").value="all";$("searchInput").value="";generateReport()};
+$("refreshBtn").onclick=loadTransactions;$("printBtn").onclick=()=>window.print();$("csvBtn").onclick=downloadCSV;loadTransactions();
+</script>
+</body>
+</html>

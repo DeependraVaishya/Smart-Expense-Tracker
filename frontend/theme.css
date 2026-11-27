@@ -1,0 +1,110 @@
+/* ================= GLOBAL DARK MODE ================= */
+
+html.dark-mode body {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+/* Cards */
+html.dark-mode .card,
+html.dark-mode .settings-card,
+html.dark-mode .stat-card,
+html.dark-mode .chart-card,
+html.dark-mode .table-card,
+html.dark-mode .budget-card,
+html.dark-mode .analytics-card,
+html.dark-mode .report-card,
+html.dark-mode .ai-card,
+html.dark-mode .form-card,
+html.dark-mode .content-card {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+}
+
+/* Main text */
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode p,
+html.dark-mode label,
+html.dark-mode span {
+    color: inherit;
+}
+
+/* Secondary text */
+html.dark-mode .subtitle,
+html.dark-mode .description,
+html.dark-mode .text-muted,
+html.dark-mode .muted {
+    color: #94a3b8 !important;
+}
+
+/* Inputs */
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+}
+
+/* Tables */
+html.dark-mode table {
+    color: #e2e8f0 !important;
+}
+
+html.dark-mode th {
+    background: #0f172a !important;
+    color: #cbd5e1 !important;
+}
+
+html.dark-mode td {
+    border-color: #334155 !important;
+}
+
+/* Table row */
+html.dark-mode tr {
+    border-color: #334155 !important;
+}
+
+/* Buttons */
+html.dark-mode button {
+    color: white;
+}
+
+/* Search / filters */
+html.dark-mode .filter,
+html.dark-mode .search-box {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+/* Modals */
+html.dark-mode .modal,
+html.dark-mode .modal-content {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+}
+
+/* Dropdown */
+html.dark-mode option {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+/* Borders */
+html.dark-mode hr {
+    border-color: #334155 !important;
+}
+
+/* Links */
+html.dark-mode a {
+    color: #a5b4fc;
+}
+
+/* Sidebar stays dark */
+html.dark-mode .sidebar {
+    background: #020617 !important;
+}

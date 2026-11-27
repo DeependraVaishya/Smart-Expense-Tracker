@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Assistant - SmartExpense</title>
+<script src="theme.js"></script>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#1b2233;--muted:#667085;--line:#e4e8f0;--brand:#4f46e5;--onbrand:#fff;--soft:#eef0ff;--green:#12805c;--red:#c8323f;--field:#f8f9fc}
+html.dark-mode,body.dark-mode{--bg:#0d1424;--panel:#151d31;--ink:#e6eaf5;--muted:#93a0ba;--line:#26314a;--brand:#8285f7;--onbrand:#0d1424;--soft:#232a55;--green:#3ecf9b;--red:#ff7a85;--field:#0f1729}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* sidebar (same as other pages) */
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:#111827;color:#fff;padding:25px 18px}
+.logo{font-size:22px;font-weight:700;margin:0 0 35px 10px}.logo span{color:#6366f1}
+.menu a{display:block;color:#cbd5e1;text-decoration:none;padding:13px 14px;border-radius:8px;margin-bottom:6px;font-size:15px}
+.menu a:hover,.menu a.active{background:#6366f1;color:#fff}
+
+/* layout */
+.main{margin-left:250px;padding:28px 32px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.head h1{font-size:28px;letter-spacing:-.5px}
+.head p{color:var(--muted);margin-top:4px;font-size:14px}
+.tools{display:flex;gap:10px}
+select,.ghost{height:40px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:0 12px;font-size:14px;cursor:pointer}
+.ghost:hover,select:hover{border-color:var(--brand)}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:18px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.msgs{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:82%;white-space:pre-line;line-height:1.55;font-size:14.5px;padding:12px 15px;border-radius:14px}
+.msg.ai{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-top-left-radius:4px}
+.msg.user{align-self:flex-end;background:var(--brand);color:var(--onbrand);border-top-right-radius:4px}
+.dots{display:inline-flex;gap:4px;padding:4px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px)}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--brand);border-radius:20px;padding:8px 13px;font-size:13px;cursor:pointer}
+.chip:hover{background:var(--soft)}
+form{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
+form input{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--field);color:var(--ink);font-size:14.5px}
+.send{border:0;background:var(--brand);color:var(--onbrand);font-weight:700;padding:0 22px;border-radius:12px;cursor:pointer}
+.send:hover{opacity:.9}
+
+/* side panel */
+.side{overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h2{font-size:15px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.stat small{color:var(--muted);font-size:12px}
+.stat b{display:block;font-size:20px;margin-top:3px}
+.cat{margin-bottom:12px}.cat:last-child{margin-bottom:0}
+.cat-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.cat-top span:last-child{color:var(--muted)}
+.track{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--brand);border-radius:6px;transition:width .4s}
+.note{font-size:14px;line-height:1.55;color:var(--muted)}
+.note+.note{margin-top:10px}
+.empty{font-size:14px;color:var(--muted)}
+
+@media(min-width:1001px){.main{height:100vh}}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.chat{height:70vh}}
+@media(max-width:700px){
+ .sidebar{position:static;width:100%;padding:12px}
+ .logo{margin-bottom:10px}
+ .menu{display:flex;gap:6px;overflow-x:auto}.menu a{white-space:nowrap;margin:0}
+ .main{margin-left:0;padding:16px}.msg{max-width:92%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">Smart<span>Expense</span></div>
+  <nav class="menu">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="transactions.html">💳 Transactions</a>
+    <a href="budgets.html">🎯 Budgets</a>
+    <a href="analytics.html">📊 Analytics</a>
+    <a href="ai-assistant.html" class="active" aria-current="page">🤖 AI Assistant</a>
+    <a href="reports.html">📄 Reports</a>
+    <a href="calendar.html">📅 Calendar</a>
+    <a href="settings.html">⚙️ Settings</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="head">
+    <div>
+      <h1>AI Assistant</h1>
+      <p>Ask about your spending, income and savings in plain words.</p>
+    </div>
+    <div class="tools">
+      <select id="period" aria-label="Period">
+        <option value="all">All time</option>
+        <option value="this">This month</option>
+        <option value="last">Last month</option>
+      </select>
+      <button class="ghost" id="clear" type="button">Clear chat</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="chat" aria-label="Chat">
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form id="form" autocomplete="off">
+        <input id="q" type="text" placeholder="Try: how much did I spend on food this month?" aria-label="Your question" required>
+        <button class="send" type="submit">Send</button>
+      </form>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2 id="periodTitle">Snapshot</h2>
+        <div class="stats">
+          <div class="stat"><small>Income</small><b id="inc">₹0.00</b></div>
+          <div class="stat"><small>Expenses</small><b id="exp">₹0.00</b></div>
+          <div class="stat"><small>Balance</small><b id="bal">₹0.00</b></div>
+          <div class="stat"><small>Savings rate</small><b id="rate">0%</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Where your money goes</h2>
+        <div id="cats"></div>
+      </div>
+      <div class="card">
+        <h2>Insights</h2>
+        <div id="tips"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+let user = null;
+try { user = JSON.parse(localStorage.getItem("user") || "null"); } catch (e) {}
+if (!user || !user.email) location.href = "login.html";
+
+const $ = id => document.getElementById(id);
+const first = (user && user.name ? user.name : "there").split(" ")[0];
+const EXPENSE_CATS = ["Food","Transport","Shopping","Entertainment","Bills","Education","Health","Other Expense"];
+const INCOME_CATS = ["Salary","Freelance","Business","Other Income"];
+const CHIPS = ["Where am I spending the most?","Give me a summary","How can I save more?","Biggest expense","Recent transactions","Expense ratio","How much did I spend this month?"];
+const HELP = 'You can ask things like:\n• "Summary"\n• "How much did I spend on Food?"\n• "Biggest expense last month"\n• "Recent transactions"\n• "Average spending per day"\n• "How can I save more?"\nAdd "this month" or "last month" to any question.';
+
+let all = [];
+
+/* ---------- helpers ---------- */
+const money = n => "₹" + (Number(n) || 0).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = n => (Number.isFinite(n) ? n : 0).toFixed(1) + "%";
+const monthKey = d => { const m = String(d || "").match(/^(\d{4})-(\d{2})/); return m ? m[1] + "-" + m[2] : null; };
+const ym = off => { const d = new Date(); d.setMonth(d.getMonth() + off, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+
+function scope(name) {
+  if (name === "this") return {list: all.filter(t => monthKey(t.date) === ym(0)), label: "this month"};
+  if (name === "last") return {list: all.filter(t => monthKey(t.date) === ym(-1)), label: "last month"};
+  return {list: all, label: "overall"};
+}
+
+function stats(list) {
+  let income = 0, expense = 0, big = null;
+  const cats = {};
+  list.forEach(t => {
+    const a = Number(t.amount) || 0, type = String(t.type || "").toLowerCase();
+    if (type === "income") income += a;
+    else if (type === "expense") {
+      expense += a;
+      const c = t.category || "Other Expense";
+      cats[c] = cats[c] || {amount: 0, count: 0};
+      cats[c].amount += a; cats[c].count++;
+      if (!big || a > Number(big.amount)) big = t;
+    }
+  });
+  const rows = Object.entries(cats).map(([name, v]) => ({name, ...v})).sort((a, b) => b.amount - a.amount);
+  const expCount = rows.reduce((s, r) => s + r.count, 0);
+  const balance = income - expense;
+  return {income, expense, balance, rate: income > 0 ? balance / income * 100 : 0, rows, top: rows[0] || null, big, expCount, avg: expCount ? expense / expCount : 0};
+}
+
+function findCategory(q) {
+  return [...EXPENSE_CATS, ...INCOME_CATS].find(n => {
+    const l = n.toLowerCase(), w = l.split(" ")[0];
+    return q.includes(l) || (w !== "other" && new RegExp("\\b" + w + "\\b").test(q));
+  });
+}
+
+/* ---------- answer engine ---------- */
+function answer(raw) {
+  const q = raw.toLowerCase().replace(/[?!.,]/g, " ").replace(/\s+/g, " ").trim();
+  if (!all.length) return "There's no data yet. Add income or expenses on the Transactions page and I'll analyse them.";
+  if (/^(hi|hello|hey)\b/.test(q)) return "Hi " + first + "! Ask me about your spending, savings or a category like Food.";
+  if (/\bhelp\b|what can (you|i)/.test(q)) return HELP;
+
+  const sc = /last month/.test(q) ? scope("last") : /this month/.test(q) ? scope("this") : scope($("period").value);
+  const list = sc.list, label = sc.label;
+  if (!list.length) return "I couldn't find any transactions " + label + ". Try another period at the top right.";
+  const s = stats(list);
+
+  const cat = findCategory(q);
+  if (cat) {
+    const rows = list.filter(t => t.category === cat);
+    if (!rows.length) return "You have no " + cat + " transactions " + label + ".";
+    const sum = rows.reduce((a, t) => a + (Number(t.amount) || 0), 0), n = rows.length;
+    if (INCOME_CATS.includes(cat)) return "You received " + money(sum) + " as " + cat + " " + label + " (" + n + " transaction" + (n === 1 ? "" : "s") + ").";
+    return "You spent " + money(sum) + " on " + cat + " " + label + " across " + n + " transaction" + (n === 1 ? "" : "s") + ". That is " + pct(sum / s.expense * 100) + " of your spending.";
+  }
+
+  if (/categor|spending the most|spend the most|spent the most|highest expense|most on|where am i spending|where did i spend/.test(q)) {
+    if (!s.top) return "You have no expenses " + label + ".";
+    const lines = s.rows.slice(0, 3).map(r => "• " + r.name + ": " + money(r.amount) + " (" + pct(r.amount / s.expense * 100) + ")").join("\n");
+    return "Most of your money goes to " + s.top.name + " " + label + ".\n" + lines;
+  }
+
+  if (/biggest|largest|single|most expensive/.test(q)) {
+    if (!s.big) return "You have no expenses " + label + ".";
+    return "Your largest expense " + label + " was " + money(s.big.amount) + " on " + (s.big.description || s.big.category) + " (" + s.big.category + ", " + s.big.date + ").";
+  }
+
+  if (/recent|latest|last \d* ?transactions?/.test(q)) {
+    const lines = [...list].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5)
+      .map(t => "• " + t.date + "  " + (String(t.type).toLowerCase() === "income" ? "+" : "-") + money(t.amount) + "  " + (t.description || t.category)).join("\n");
+    return "Your most recent transactions " + label + ":\n" + lines;
+  }
+
+  if (/average|per day|daily/.test(q)) {
+    if (!s.expCount) return "You have no expenses " + label + ".";
+    const ds = list.map(t => Date.parse(t.date)).filter(Number.isFinite);
+    const days = ds.length ? Math.round((Math.max(...ds) - Math.min(...ds)) / 864e5) + 1 : 1;
+    return "You spend about " + money(s.expense / days) + " per day " + label + " (" + money(s.avg) + " per transaction across " + s.expCount + " expenses).";
+  }
+
+  if (/ratio|percent|% of income/.test(q)) {
+    if (!s.income) return "I can't work out the ratio because there is no income " + label + ".";
+    return "Your expenses are " + pct(s.expense / s.income * 100) + " of your income " + label + ".";
+  }
+
+  if (/\bsav(e|ing|ings)\b/.test(q)) {
+    const out = [s.balance >= 0
+      ? "You've saved " + money(s.balance) + " " + label + ", which is " + pct(s.rate) + " of your income."
+      : "You've spent " + money(-s.balance) + " more than you earned " + label + "."];
+    if (s.top) out.push(s.top.name + " is your biggest category at " + money(s.top.amount) + ". Trimming it by 10% would free up " + money(s.top.amount * 0.1) + ".");
+    if (s.income > 0 && s.rate < 20) out.push("A common target is to save at least 20% of income.");
+    return out.join("\n");
+  }
+
+  if (/balance|money left|left with|remaining|how much money do i have/.test(q))
+    return s.balance >= 0 ? "Your balance " + label + " is " + money(s.balance) + "." : "Your expenses are " + money(-s.balance) + " higher than your income " + label + ".";
+
+  if (/how many|count|number of/.test(q)) {
+    const inc = list.length - s.expCount;
+    return "You have " + list.length + " transactions " + label + ": " + s.expCount + " expenses and " + inc + " income.";
+  }
+
+  if (/summary|overview|my finances|overall/.test(q))
+    return "Summary " + label + ":\n• Income: " + money(s.income) + "\n• Expenses: " + money(s.expense) + "\n• Balance: " + money(s.balance) + "\n• Savings rate: " + pct(s.rate) + (s.top ? "\n• Top category: " + s.top.name + " (" + money(s.top.amount) + ")" : "");
+
+  if (/\b(income|earn|earned|earnings)\b/.test(q)) return "Your total income " + label + " is " + money(s.income) + ".";
+  if (/spen[dt]|expense|cost/.test(q)) return "Your total expenses " + label + " are " + money(s.expense) + ".";
+
+  return 'I couldn\'t match that to your data. Try "summary", "Food", "biggest expense" or "how can I save more?". You can also add "this month" or "last month".';
+}
+
+/* ---------- chat ---------- */
+function add(text, type) {
+  const d = document.createElement("div");
+  d.className = "msg " + type;
+  d.textContent = text;
+  $("msgs").appendChild(d);
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+  return d;
+}
+
+function ask(text) {
+  add(text, "user");
+  $("q").value = "";
+  const t = add("", "ai");
+  t.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+  setTimeout(() => { t.remove(); add(answer(text), "ai"); }, 400);
+}
+
+function greet() {
+  $("msgs").replaceChildren();
+  add(all.length
+    ? "Hi " + first + "! I've loaded " + all.length + " transactions. Ask me anything or tap a suggestion below."
+    : "Hi " + first + "! You have no transactions yet. Add some on the Transactions page and I'll analyse them.", "ai");
+}
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("q").value.trim();
+  if (v) ask(v);
+});
+$("clear").addEventListener("click", greet);
+CHIPS.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = c;
+  b.addEventListener("click", () => ask(c));
+  $("chips").appendChild(b);
+});
+
+/* ---------- side panel ---------- */
+function renderSide() {
+  const sc = scope($("period").value), s = stats(sc.list);
+  $("periodTitle").textContent = "Snapshot: " + (sc.label === "overall" ? "all time" : sc.label);
+  $("inc").textContent = money(s.income);
+  $("exp").textContent = money(s.expense);
+  $("bal").textContent = money(s.balance);
+  $("bal").style.color = s.balance < 0 ? "var(--red)" : "";
+  $("rate").textContent = pct(s.rate);
+
+  const cats = $("cats"), tips = $("tips");
+  cats.replaceChildren(); tips.replaceChildren();
+  if (!s.rows.length) {
+    cats.innerHTML = '<p class="empty">No expenses in this period.</p>';
+    tips.innerHTML = '<p class="empty">Insights appear once there is data.</p>';
+    return;
+  }
+  s.rows.slice(0, 5).forEach(r => {
+    const share = r.amount / s.expense * 100;
+    const row = document.createElement("div");
+    row.className = "cat";
+    const top = document.createElement("div");
+    top.className = "cat-top";
+    const n = document.createElement("span"); n.textContent = r.name;
+    const v = document.createElement("span"); v.textContent = money(r.amount) + " · " + pct(share);
+    top.append(n, v);
+    const track = document.createElement("div"); track.className = "track";
+    const fill = document.createElement("div"); fill.className = "fill"; fill.style.width = share + "%";
+    track.appendChild(fill);
+    row.append(top, track);
+    cats.appendChild(row);
+  });
+
+  const lines = [];
+  lines.push(s.balance < 0 ? "Spending is " + money(-s.balance) + " above income in this period." : "You kept " + pct(s.rate) + " of your income in this period.");
+  lines.push(s.top.name + " takes " + pct(s.top.amount / s.expense * 100) + " of your spending.");
+  if (s.income > 0 && s.rate < 20 && s.balance >= 0) lines.push("Your savings rate is under the common 20% target.");
+  lines.forEach(t => { const p = document.createElement("p"); p.className = "note"; p.textContent = t; tips.appendChild(p); });
+}
+$("period").addEventListener("change", renderSide);
+
+/* ---------- load ---------- */
+async function load() {
+  try {
+    const r = await fetch("/api/transactions/" + encodeURIComponent(user.email), {cache: "no-store"});
+    const d = await r.json();
+    if (!d.success) throw new Error(d.message || "Request failed");
+    all = d.transactions || [];
+    greet();
+    renderSide();
+  } catch (err) {
+    console.error(err);
+    add("I couldn't load your transactions. Check that the server is running, then refresh the page.", "ai");
+    $("cats").innerHTML = '<p class="empty">Data unavailable.</p>';
+  }
+}
+load();
+</script>
+</body>
+</html>
